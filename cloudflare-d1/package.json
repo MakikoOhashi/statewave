@@ -1,0 +1,17 @@
+{
+  "name": "edge",
+  "version": "1.0.0",
+  "description": "",
+  "main": "worker.mjs",
+  "scripts": {
+    "test": "node test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "Apache-2.0",
+  "type": "commonjs",
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  },
+  "private": true
+}

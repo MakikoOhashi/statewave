@@ -1,0 +1,6 @@
+
+> edge@1.0.0 test
+> node test.mjs
+
+Using secrets defined in .dev.vars
+PASS | Miniflare D1 + simulated AI and Vectorize | retry, ranking, cross-subject rejection, fallback

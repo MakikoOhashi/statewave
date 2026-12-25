@@ -1,0 +1,12 @@
+{
+  "name": "memory-loop",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    { "binding": "DB", "database_name": "memory-loop", "database_id": "REPLACE_WITH_D1_UUID" }
+  ],
+  "vectorize": [{ "binding": "VECTOR", "index_name": "memory-loop" }],
+  "ai": { "binding": "AI" }
+}

@@ -1,0 +1,8 @@
+201 episodes {'episode_id': '502e041d-a01e-48df-8ae0-8ef86266ed3d', 'subject_id': 'demo-da919a5ded'}
+200 context {'subject_id': 'demo-da919a5ded', 'retrieval': 'lexical', 'assembled_context': '', 'provenance': [], 'bytes': 0}
+200 memories/compile {'compiled': 1, 'indexing': 'disabled'}
+200 memories/compile {'compiled': 0, 'indexing': 'disabled'}
+200 context {'subject_id': 'demo-da919a5ded', 'retrieval': 'lexical', 'assembled_context': '[preference] I prefer concise answers in Japanese.', 'provenance': [{'episode_id': '502e041d-a01e-48df-8ae0-8ef86266ed3d', 'source': 'chat'}], 'bytes': 50}
+200 context {'subject_id': 'demo-da919a5ded', 'retrieval': 'lexical', 'assembled_context': '[preference] I prefer concise answers in Japanese.', 'provenance': [{'episode_id': '502e041d-a01e-48df-8ae0-8ef86266ed3d', 'source': 'chat'}], 'bytes': 50}
+200 context {'subject_id': 'demo-da919a5ded-other', 'retrieval': 'lexical', 'assembled_context': '', 'provenance': [], 'bytes': 0}
+200 context {'subject_id': 'demo-da919a5ded', 'retrieval': 'lexical', 'assembled_context': '', 'provenance': [], 'bytes': 0}
