@@ -1,0 +1,65 @@
+{
+  "base": "http://127.0.0.1:8792",
+  "thread": "demo-229f960d",
+  "roles": "scripted fixtures, no external agents",
+  "tools": [
+    "post_message",
+    "read_messages",
+    "save_episode",
+    "compile_memories",
+    "get_context"
+  ],
+  "inbox": {
+    "myuzu": [
+      "myuzu → all",
+      "dot → myuzu",
+      "codex → myuzu"
+    ],
+    "dot": [
+      "myuzu → all",
+      "makiko → dot"
+    ],
+    "codex": [
+      "myuzu → all"
+    ],
+    "makiko": [
+      "myuzu → all"
+    ]
+  },
+  "replies": [
+    [
+      "dot",
+      "I can see the meeting notes."
+    ],
+    [
+      "codex",
+      "I can confirm the broadcast reached my inbox."
+    ]
+  ],
+  "memory": {
+    "subject_id": "msg:demo-229f960d:all",
+    "original_characters": 201,
+    "excerpt_characters": 160,
+    "compiled": {
+      "compiled": 1,
+      "indexing": "disabled"
+    },
+    "context": {
+      "subject_id": "msg:demo-229f960d:all",
+      "retrieval": "lexical",
+      "assembled_context": "[decision] Decision: share the meeting notes in D1. Please confirm that both agents can see this announcement. Keep personal replies in the addressed inbox and preserve t…",
+      "provenance": [
+        {
+          "episode_id": "e27b1f2d-c844-4280-b287-2e55a8309c0f",
+          "source": "myuzu"
+        }
+      ],
+      "bytes": 173
+    },
+    "repeat": {
+      "compiled": 0,
+      "indexing": "disabled"
+    }
+  },
+  "status": "PASS"
+}

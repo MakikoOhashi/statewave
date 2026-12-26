@@ -1,4 +1,5 @@
 // Statewave contributors (Apache-2.0). Independent Cloudflare adaptation. See NOTICE.md.
+import {mcp,messages} from './mcp.mjs'
 const valid = (s,n=128)=>typeof s==='string' && s.trim() && s.length<=n
 const json = (body,status=200)=>Response.json(body,{status})
 const tokens = s=>new Set(s.toLowerCase().match(/[\p{L}\p{N}]+/gu))
@@ -7,9 +8,22 @@ const embed = async (env,text)=>(await env.AI.run('@cf/baai/bge-small-en-v1.5',{
 export default {
  async fetch(req,env){
   if(!env.API_KEY || req.headers.get('Authorization')!=='Bearer '+env.API_KEY) return json({error:'Unauthorized'},401)
+  const url=new URL(req.url)
+  const path=url.pathname
+  if(path==='/mcp') return mcp(req,(route,args)=>run(env,route,args))
+  if(path==='/v1/messages'&&req.method==='GET'){
+   const args=Object.fromEntries(url.searchParams)
+   for(const k of ['after','limit']) if(k in args) args[k]=/^\d+$/.test(args[k])?Number(args[k]):NaN
+   return run(env,'/v1/messages/read',args)
+  }
   if(req.method!=='POST') return json({},405)
-  const path=new URL(req.url).pathname
-  const b=await req.json().catch(()=>null)
+  if(path==='/v1/messages/read') return json({},404)
+  return run(env,path,await req.json().catch(()=>null))
+ }
+}
+
+async function run(env,path,b){
+  if(path==='/v1/messages'||path==='/v1/messages/read') return messages(env.DB,path,b)
   const s=b?.subject_id
   if(!valid(s)||new TextEncoder().encode(s).length>64) return json({error:'Invalid subject_id'},400)
   const sql=(q,...args)=>env.DB.prepare(q).bind(...args)
@@ -24,7 +38,9 @@ export default {
   if(path==='/v1/memories/compile'){
    const result=await sql(`INSERT INTO memories(episode,kind,content)
     SELECT seq,CASE WHEN lower(trim(body)) LIKE 'i prefer %' THEN 'preference'
-     WHEN lower(trim(body)) LIKE 'decision:%' THEN 'decision' ELSE 'note' END,trim(body)
+     WHEN lower(trim(body)) LIKE 'decision:%' THEN 'decision' ELSE 'note' END,
+     CASE WHEN type='thread_message' AND length(trim(body))>160
+      THEN substr(trim(body),1,159)||'…' ELSE trim(body) END
     FROM episodes e WHERE subject=? AND NOT EXISTS
     (SELECT 1 FROM memories WHERE episode=e.seq) ORDER BY seq LIMIT 16`,s).run()
    let indexing='disabled'
@@ -74,4 +90,3 @@ export default {
   }
   return json({subject_id:s,retrieval,assembled_context,provenance,bytes})
  }
-}

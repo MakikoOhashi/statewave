@@ -43,3 +43,7 @@ Keep workers.dev and preview URLs disabled. Test with synthetic data over a priv
 * [Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) includes 10,000 neurons/day. At 1,841 neurons per million input tokens, one million tokens/day consumes about 18% of that allowance. [Workers Free](https://developers.cloudflare.com/workers/platform/limits/) has 100,000 requests/day and 10 ms CPU per invocation. Local success does not establish production CPU compliance.
 
 For a pilot target 500 subjects, 10,000 memories and 1,500 queries/day. Monitor account-wide usage. Disable both optional bindings near AI or vector limits to keep lexical reads available. D1 exhaustion stops the loop. These are planning targets without automated quota enforcement.
+
+## Shared conversation extension
+
+See [MINNA.md](MINNA.md) for the existing VM upgrade, message API, MCP protocol, security limits and test steps.
