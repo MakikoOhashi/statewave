@@ -48,9 +48,9 @@ remote D1, Vectorize, Workers AI, live user data, or a model API.
 
 ## Next steps, in order
 
-1. Add an experimental D1 storage representation for multiple memories per
-   episode, with stable per-episode identities for retry/idempotence. Keep old
-   schema and API deployments untouched until a migration and rollback exist.
+1. **Stage 2 implemented (local only):** an experimental D1 storage representation
+   for multiple memories per episode with retry/idempotence (see below). Keep
+   old schema and API deployments untouched until a migration and rollback exist.
 2. Move beyond text projection: temporal anchoring, conservative claims,
    supersession, structured candidates, and provenance metadata. The current
    upstream heuristic itself does not semantically summarize Japanese, so
@@ -67,3 +67,57 @@ remote D1, Vectorize, Workers AI, live user data, or a model API.
 Only after focused tests and a deploy-safe design should we propose an
 upstream contribution. This first slice is intentionally not wired into the
 existing MCP/REST Worker or deployed; the current working service is unchanged.
+
+## Stage 2: D1 persistence and incremental compilation
+
+`storage.sql` is a separate, additive **experimental** migration. It is not
+included in `schema.sql` and is not used by the live Worker. `storage.mjs`
+reuses `compileEpisode` from stage 1. The persistence lifecycle mirrors
+Statewave's [`list_uncompiled_episodes`, `mark_episodes_compiled`](https://github.com/smaramwbc/statewave/blob/0f26bc7f1e6990c425bed89ec724e55609d02388/server/db/repositories.py)
+and [`_compile_one_batch`](https://github.com/smaramwbc/statewave/blob/0f26bc7f1e6990c425bed89ec724e55609d02388/server/api/memories.py).
+
+| Upstream concept | D1 adaptation |
+| --- | --- |
+| Immutable `EpisodeRow` | Existing `episodes` and `messages` are unchanged |
+| Multiple `MemoryRow`s per episode | `parity_memories`, separate ID per row, kind/content/summary/confidence/status |
+| `source_episode_ids` | Foreign key to episode, projected as one-element array |
+| `EpisodeRow.last_compiled_at` | `parity_compiled_episodes`, episode + compiler version |
+| Insert memories + mark episodes in one transaction | D1 `batch()`, recheck marker on writer, unique episode/version/ordinal |
+| Batch backlog | Bounded 16 input episodes per call, `memories_created`, `remaining_episodes`, `has_more` |
+
+The memory rows and completion markers are committed in one batch, including
+when extraction produces zero memories. Competing requests condition inserts
+on the marker, so successful replays cannot replace IDs or duplicate rows.
+A failed write rolls the complete batch back and leaves episodes eligible for
+retry. The compiler revision is explicitly labelled `heuristic-projection:1`,
+not an upstream-compatible release number. Current storage is one source per
+memory, not a claim to support multi-source dedup, neutralized conflicting
+facts, TTL, exact time semantics or additional tenant authorization.
+
+`readSubjectMemories` returns a bounded subject-scoped memory projection to
+support the next context-assembly test. These internal functions are not
+MCP/HTTP tools yet. All test episodes are synthetic; no production database,
+OAuth tokens, remote deployment or account settings are involved.
+
+### Verify locally
+
+```sh
+cd cloudflare-d1
+npm run test:storage
+```
+
+Tests use Wrangler's local D1 binding via Miniflare and the existing Worker
+API to ingest data. They verify 7 comparable upstream fixture projections
+persist exactly, two independent compilation attempts do not duplicate,
+concurrent compilation does not duplicate, all writes roll back on failure,
+zero-result episodes are marked, backlog drains, subject isolation, a
+repeatable additive migration, and compatibility with existing message
+storage. The other four fixture payload shapes are not accepted by the
+existing D1 ingestion API and are not covered by stage 2. The exact backlog count scans the subject history in the worst case; measure
+D1 rows read/written and optimize before any production rollout. No actual
+production CPU/row usage or multi-region behavior is asserted.
+
+Remaining phase 2/3 work includes claims and conflict resolution plus the
+upstream ranking/provenance/token-budget context contract. This is still a
+partial port; existing upstream code is the comparison oracle, not running
+inside the Worker itself.
