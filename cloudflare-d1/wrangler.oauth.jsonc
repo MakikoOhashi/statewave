@@ -1,0 +1,33 @@
+{
+  "name": "memory-loop",
+  "main": "oauth.mjs",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "memory-loop",
+      "database_id": "REPLACE_WITH_D1_UUID"
+    }
+  ],
+  "vectorize": [
+    {
+      "binding": "VECTOR",
+      "index_name": "memory-loop"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "OAUTH_ORIGIN": "https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev",
+    "OAUTH_REDIRECT_URIS": "https://chatgpt.com/connector_platform_oauth_redirect"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "REPLACE_WITH_KV_ID"
+    }
+  ]
+}

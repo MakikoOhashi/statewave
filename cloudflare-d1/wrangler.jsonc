@@ -1,5 +1,6 @@
 {
   "name":"memory-loop",
+  "vars":{"MCP_AUTH_MODE":"local-test"},
   "main":"worker.mjs",
   "compatibility_date":"2025-09-01",
   "workers_dev":false,

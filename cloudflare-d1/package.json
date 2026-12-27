@@ -4,7 +4,8 @@
   "description": "",
   "main": "worker.mjs",
   "scripts": {
-    "test": "node test.mjs"
+    "test": "node test.mjs",
+    "test:oauth": "node --env-file=.dev.vars oauth-test.mjs"
   },
   "keywords": [],
   "author": "",
@@ -13,5 +14,8 @@
   "devDependencies": {
     "wrangler": "^4.177.0"
   },
-  "private": true
+  "private": true,
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.5.0"
+  }
 }

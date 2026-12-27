@@ -1,5 +1,7 @@
 # D1にみんな集めてみた
 
+For current deployments use [OAUTH.md](OAUTH.md). The bearer-key MCP steps below only apply to the legacy local test profile.
+
 One shared conversation with addressed replies. This extends the original Worker in place. No new Cloudflare products or billing changes are required.
 
 ## Existing VM upgrade

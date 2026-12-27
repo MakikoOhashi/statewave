@@ -10,7 +10,7 @@ export default {
   if(!env.API_KEY || req.headers.get('Authorization')!=='Bearer '+env.API_KEY) return json({error:'Unauthorized'},401)
   const url=new URL(req.url)
   const path=url.pathname
-  if(path==='/mcp') return mcp(req,(route,args)=>run(env,route,args))
+  if(path==='/mcp' && env.MCP_AUTH_MODE==='local-test' && ['localhost','127.0.0.1'].includes(url.hostname)) return handleMcp(req,env)
   if(path==='/v1/messages'&&req.method==='GET'){
    const args=Object.fromEntries(url.searchParams)
    for(const k of ['after','limit']) if(k in args) args[k]=/^\d+$/.test(args[k])?Number(args[k]):NaN
@@ -90,3 +90,7 @@ async function run(env,path,b){
   }
   return json({subject_id:s,retrieval,assembled_context,provenance,bytes})
  }
+
+export function handleMcp(req,env){
+ return mcp(req,(route,args)=>run(env,route,args))
+}

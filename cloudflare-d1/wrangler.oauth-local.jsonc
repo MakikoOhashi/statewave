@@ -1,0 +1,24 @@
+{
+  "name": "memory-loop",
+  "main": "oauth.mjs",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "memory-loop",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "vars": {
+    "OAUTH_ORIGIN": "http://127.0.0.1:8793",
+    "OAUTH_REDIRECT_URIS": "https://chatgpt.com/connector_platform_oauth_redirect"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "11111111111111111111111111111111"
+    }
+  ]
+}

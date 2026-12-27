@@ -1,4 +1,6 @@
 # Memory loop for Cloudflare Workers Free
+
+**OAuth deployment** — Use [OAUTH.md](OAUTH.md) for ChatGPT. The legacy VM and MINNA instructions describe the earlier static-key release. The production MCP entry point is now oauth.mjs.
 See [VM deployment and save/search checks](VM.md) for the public, bearer-protected variant. Based on the [Statewave fork](https://github.com/MakikoOhashi/statewave). Copyright Statewave contributors, Apache-2.0. See NOTICE.md and LICENSE.
 
 Local prototype, single trusted application. No remote resources created. The referenced handoff was unavailable in the workspace, so scope follows the chat request.

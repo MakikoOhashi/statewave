@@ -1,5 +1,7 @@
 # Deploy from the authenticated VM
 
+For current deployments use [OAUTH.md](OAUTH.md). The bearer-key MCP steps below only apply to the legacy local test profile.
+
 Use Node 24 and run these commands in cloudflare-d1/. Check that the selected account is on Workers Free, has a workers.dev subdomain, and has no unrelated resources named memory-loop. Stop on any upgrade prompt or name conflict. The live config enables a public workers.dev endpoint. All routes reject requests until a secret is set.
 
     npm ci
