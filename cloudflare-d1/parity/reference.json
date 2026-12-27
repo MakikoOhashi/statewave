@@ -1,0 +1,363 @@
+[
+  {
+    "name": "multiple profile facts",
+    "episode": {
+      "id": "00000000-0000-0000-0000-000000000001",
+      "subject_id": "parity-demo",
+      "payload": {
+        "text": "My name is Alice Chen. I work at Globex. I live in Berlin."
+      }
+    },
+    "memories": [
+      {
+        "kind": "episode_summary",
+        "content": "My name is Alice Chen. I work at Globex. I live in Berlin.",
+        "summary": "My name is Alice Chen. I work at Globex. I live in Berlin.",
+        "confidence": 0.8,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-000000000001"
+        ]
+      },
+      {
+        "kind": "profile_fact",
+        "content": "My name is Alice Chen",
+        "summary": "My name is Alice Chen",
+        "confidence": 0.6,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-000000000001"
+        ]
+      },
+      {
+        "kind": "profile_fact",
+        "content": "I work at Globex",
+        "summary": "I work at Globex",
+        "confidence": 0.6,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-000000000001"
+        ]
+      },
+      {
+        "kind": "profile_fact",
+        "content": "I live in Berlin",
+        "summary": "I live in Berlin",
+        "confidence": 0.6,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-000000000001"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "preferences and tools",
+    "episode": {
+      "id": "00000000-0000-0000-0000-000000000002",
+      "subject_id": "parity-demo",
+      "payload": {
+        "text": "I use Cloudflare Workers. I prefer tea. My favorite color is green."
+      }
+    },
+    "memories": [
+      {
+        "kind": "episode_summary",
+        "content": "I use Cloudflare Workers. I prefer tea. My favorite color is green.",
+        "summary": "I use Cloudflare Workers. I prefer tea. My favorite color is green.",
+        "confidence": 0.8,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-000000000002"
+        ]
+      },
+      {
+        "kind": "profile_fact",
+        "content": "I use Cloudflare Workers",
+        "summary": "I use Cloudflare Workers",
+        "confidence": 0.6,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-000000000002"
+        ]
+      },
+      {
+        "kind": "profile_fact",
+        "content": "I prefer tea",
+        "summary": "I prefer tea",
+        "confidence": 0.6,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-000000000002"
+        ]
+      },
+      {
+        "kind": "profile_fact",
+        "content": "My favorite color is green",
+        "summary": "My favorite color is green",
+        "confidence": 0.6,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-000000000002"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "history versus current fact",
+    "episode": {
+      "id": "00000000-0000-0000-0000-000000000003",
+      "subject_id": "parity-demo",
+      "payload": {
+        "text": "I previously worked at Acme. I work at Globex."
+      }
+    },
+    "memories": [
+      {
+        "kind": "episode_summary",
+        "content": "I previously worked at Acme. I work at Globex.",
+        "summary": "I previously worked at Acme. I work at Globex.",
+        "confidence": 0.8,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-000000000003"
+        ]
+      },
+      {
+        "kind": "profile_fact",
+        "content": "I work at Globex",
+        "summary": "I work at Globex",
+        "confidence": 0.6,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-000000000003"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "conversation payload",
+    "episode": {
+      "id": "00000000-0000-0000-0000-000000000004",
+      "subject_id": "parity-demo",
+      "payload": {
+        "messages": [
+          {
+            "role": "user",
+            "content": "My name is Bob."
+          },
+          {
+            "role": "assistant",
+            "content": "Understood."
+          },
+          {
+            "role": "user",
+            "content": "I live in Kyoto."
+          }
+        ]
+      }
+    },
+    "memories": [
+      {
+        "kind": "episode_summary",
+        "content": "user: My name is Bob.\nassistant: Understood.\nuser: I live in Kyoto.",
+        "summary": "user: My name is Bob.\nassistant: Understood.\nuser: I live in Kyoto.",
+        "confidence": 0.8,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-000000000004"
+        ]
+      },
+      {
+        "kind": "profile_fact",
+        "content": "My name is Bob",
+        "summary": "My name is Bob",
+        "confidence": 0.6,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-000000000004"
+        ]
+      },
+      {
+        "kind": "profile_fact",
+        "content": "I live in Kyoto",
+        "summary": "I live in Kyoto",
+        "confidence": 0.6,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-000000000004"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ordinary project notes",
+    "episode": {
+      "id": "00000000-0000-0000-0000-000000000005",
+      "subject_id": "parity-demo",
+      "payload": {
+        "text": "Decision: use D1 for the prototype. The next step is a comparison test."
+      }
+    },
+    "memories": [
+      {
+        "kind": "episode_summary",
+        "content": "Decision: use D1 for the prototype. The next step is a comparison test.",
+        "summary": "Decision: use D1 for the prototype. The next step is a comparison test.",
+        "confidence": 0.8,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-000000000005"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Japanese plain text",
+    "episode": {
+      "id": "00000000-0000-0000-0000-000000000006",
+      "subject_id": "parity-demo",
+      "payload": {
+        "text": "今日は連携の実験に成功しました。次は記憶の整理を検証する。"
+      }
+    },
+    "memories": [
+      {
+        "kind": "episode_summary",
+        "content": "今日は連携の実験に成功しました。次は記憶の整理を検証する。",
+        "summary": "今日は連携の実験に成功しました。次は記憶の整理を検証する。",
+        "confidence": 0.8,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-000000000006"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "empty payload",
+    "episode": {
+      "id": "00000000-0000-0000-0000-000000000007",
+      "subject_id": "parity-demo",
+      "payload": {}
+    },
+    "memories": []
+  },
+  {
+    "name": "unknown payload",
+    "episode": {
+      "id": "00000000-0000-0000-0000-000000000008",
+      "subject_id": "parity-demo",
+      "payload": {
+        "value": "not a supported text field"
+      }
+    },
+    "memories": []
+  },
+  {
+    "name": "content field",
+    "episode": {
+      "id": "00000000-0000-0000-0000-000000000009",
+      "subject_id": "parity-demo",
+      "payload": {
+        "content": "I work at Example Labs."
+      }
+    },
+    "memories": [
+      {
+        "kind": "episode_summary",
+        "content": "I work at Example Labs.",
+        "summary": "I work at Example Labs.",
+        "confidence": 0.8,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-000000000009"
+        ]
+      },
+      {
+        "kind": "profile_fact",
+        "content": "I work at Example Labs",
+        "summary": "I work at Example Labs",
+        "confidence": 0.6,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-000000000009"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "quoted and uncertain observations",
+    "episode": {
+      "id": "00000000-0000-0000-0000-00000000000a",
+      "subject_id": "parity-demo",
+      "payload": {
+        "text": "She said \"I live in Paris.\" I might work at Acme. I prefer tea."
+      }
+    },
+    "memories": [
+      {
+        "kind": "episode_summary",
+        "content": "She said \"I live in Paris.\" I might work at Acme. I prefer tea.",
+        "summary": "She said \"I live in Paris.\" I might work at Acme. I prefer tea.",
+        "confidence": 0.8,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-00000000000a"
+        ]
+      },
+      {
+        "kind": "profile_fact",
+        "content": "I live in Paris",
+        "summary": "I live in Paris",
+        "confidence": 0.6,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-00000000000a"
+        ]
+      },
+      {
+        "kind": "profile_fact",
+        "content": "I prefer tea",
+        "summary": "I prefer tea",
+        "confidence": 0.6,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-00000000000a"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "unicode length boundaries",
+    "episode": {
+      "id": "00000000-0000-0000-0000-00000000000b",
+      "subject_id": "parity-demo",
+      "payload": {
+        "text": "Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀.  I prefer tea."
+      }
+    },
+    "memories": [
+      {
+        "kind": "episode_summary",
+        "content": "Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memor",
+        "summary": "Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memory note 😀. Memor",
+        "confidence": 0.8,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-00000000000b"
+        ]
+      },
+      {
+        "kind": "profile_fact",
+        "content": "I prefer tea",
+        "summary": "I prefer tea",
+        "confidence": 0.6,
+        "subject_id": "parity-demo",
+        "source_episode_ids": [
+          "00000000-0000-0000-0000-00000000000b"
+        ]
+      }
+    ]
+  }
+]

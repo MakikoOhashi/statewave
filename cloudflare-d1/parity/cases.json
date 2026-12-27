@@ -1,0 +1,81 @@
+[
+  {
+    "name": "multiple profile facts",
+    "payload": {
+      "text": "My name is Alice Chen. I work at Globex. I live in Berlin."
+    }
+  },
+  {
+    "name": "preferences and tools",
+    "payload": {
+      "text": "I use Cloudflare Workers. I prefer tea. My favorite color is green."
+    }
+  },
+  {
+    "name": "history versus current fact",
+    "payload": {
+      "text": "I previously worked at Acme. I work at Globex."
+    }
+  },
+  {
+    "name": "conversation payload",
+    "payload": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "My name is Bob."
+        },
+        {
+          "role": "assistant",
+          "content": "Understood."
+        },
+        {
+          "role": "user",
+          "content": "I live in Kyoto."
+        }
+      ]
+    }
+  },
+  {
+    "name": "ordinary project notes",
+    "payload": {
+      "text": "Decision: use D1 for the prototype. The next step is a comparison test."
+    }
+  },
+  {
+    "name": "Japanese plain text",
+    "payload": {
+      "text": "今日は連携の実験に成功しました。次は記憶の整理を検証する。"
+    }
+  },
+  {
+    "name": "empty payload",
+    "payload": {}
+  },
+  {
+    "name": "unknown payload",
+    "payload": {
+      "value": "not a supported text field"
+    }
+  },
+  {
+    "name": "content field",
+    "payload": {
+      "content": "I work at Example Labs."
+    }
+  },
+  {
+    "name": "quoted and uncertain observations",
+    "payload": {
+      "text": "She said \"I live in Paris.\" I might work at Acme. I prefer tea."
+    }
+  },
+  {
+    "name": "unicode length boundaries",
+    "payload": {
+      "text": "Memory note 😀. "
+    },
+    "repeat": 72,
+    "suffix": " I prefer tea."
+  }
+]
