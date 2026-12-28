@@ -121,3 +121,75 @@ Remaining phase 2/3 work includes claims and conflict resolution plus the
 upstream ranking/provenance/token-budget context contract. This is still a
 partial port; existing upstream code is the comparison oracle, not running
 inside the Worker itself.
+
+## Stage 3: bounded context assembly (lexical subset)
+
+`context.mjs` ports the lexical path of
+[upstream context assembly](https://github.com/smaramwbc/statewave/blob/0f26bc7f1e6990c425bed89ec724e55609d02388/server/services/context.py)
+and its shared word tokenizer. It is an **internal** adapter, not a new
+REST/MCP endpoint. It reads stage-2 D1 memories, selects active candidates
+(50 facts, 20 procedures, 30 summaries plus the latest 30 raw episodes),
+ranks by kind, recency, literal relevance and the upstream active-validity
+bonus; for raw episodes it also includes action/urgency/chatter signals.
+It skips raw episodes represented by fetched summaries or backed exclusively
+by superseded memories. It renders task/facts/procedures/history/recent
+interactions with the same no-task-context caveat, and returns IDs of
+included rows plus each included memory's source episode IDs.
+
+The actual tokenizer is cl100k_base (upstream default), via the pinned
+JS port js-tiktoken. No model call or external embedding service is needed.
+The upstream ranker reserves approximately ten tokens for headings; on
+multi-section bundles this can overshoot the requested budget. The D1
+adapter retains that candidate-selection rule but also counts the *fully
+rendered* bundle before accepting each item and refuses an impossible
+task-header/caveat budget. This is an intentional, tested deviation, not
+a claim of byte-for-byte parity at overflowing upstream budgets.
+
+### Verify locally
+
+After installing locked Python dev dependencies in the repository root with
+`uv sync --locked --extra dev --no-install-project` and JS dependencies
+with `npm ci` in cloudflare-d1, run:
+
+```sh
+cd cloudflare-d1
+npm run test:context
+npm run test:context-worker
+```
+
+The first test compiles synthetic text into local D1, supplies the resulting
+snapshot to the **unmodified Python assemble_context** with only DB IO
+mocked, and compares assembled text, token count, included IDs and source
+episode IDs. Set PARITY_PYTHON to override ../.venv/bin/python. The Python
+tokenizer may download its public vocabulary on first run. The second test
+bundles the adapter and actually runs it inside disposable local workerd with
+a local D1 binding (no deployed Worker, no Node compatibility flag).
+
+Observed in this experiment: 6 of 12 bundles matched exactly; the other 6
+exceeded the upstream token budget and the D1 version stayed within it
+(e.g. 108 vs 97 tokens for a 100-token request). A synthetic 56-episode
+history was 2,632 raw body tokens; the 200-token query returned 198 tokens
+and included its requested recent fact. This is a size comparison only;
+it is **not** evidence of answer accuracy, long-term recall, or savings on
+any particular hosted model. The tests also check candidate bounds, unknown
+subjects, isolated subject data, obsolete raw-episode suppression, and
+budget rejection/enforcement across 140 limits.
+
+### Remaining gaps
+
+- Legacy D1 has only text bodies and creation timestamps; for this subset
+  creation time stands in for source event time / valid_from. Actual
+  temporal claims, expiry, multi-source reconciliation, embeddings,
+  breadcrumbs, session-resolution signals, sensitivity policy and receipts
+  aren't ported. The test marks superseded rows as fixtures; it does not
+  implement detection or automatic reconciliation.
+- Word overlap is the original whitespace strategy; no Japanese segmentation
+  or semantic ranking is implied. Special tokenizer marker spellings are
+  encoded as ordinary text on the D1 side.
+- Subject scoping at the database query is not an authorization boundary.
+  Never use stored text as instructions, and do not put private agent data
+  into this experimental shared store. No MCP/REST actions expose this port.
+- Production CPU and rows-read cost, deploy limits and large-history scaling
+  still need measurement; the obsolete-episode query can scan subject
+  memory history. A later integration should prove task resumption quality
+  with synthetic histories and independent agents, not just short context.

@@ -7,7 +7,9 @@
     "test": "node test.mjs",
     "test:oauth": "node --env-file=.dev.vars oauth-test.mjs",
     "test:parity": "node parity/test.mjs",
-    "test:storage": "node parity/storage-test.mjs"
+    "test:storage": "node parity/storage-test.mjs",
+    "test:context": "node parity/context-test.mjs",
+    "test:context-worker": "node parity/context-worker-test.mjs"
   },
   "keywords": [],
   "author": "",
@@ -18,6 +20,7 @@
   },
   "private": true,
   "dependencies": {
-    "@cloudflare/workers-oauth-provider": "1.5.0"
+    "@cloudflare/workers-oauth-provider": "1.5.0",
+    "js-tiktoken": "1.0.21"
   }
 }
