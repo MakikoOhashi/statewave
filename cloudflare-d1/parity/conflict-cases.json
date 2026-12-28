@@ -1,0 +1,21 @@
+[
+ {"name":"updated name","facts":["my name is Alice","my name is Alice Chen"]},
+ {"name":"different attributes","facts":["my name is Alice","I work at Globex Corporation"]},
+ {"name":"punctuation duplicate","facts":["I use Stripe.","I use Stripe"]},
+ {"name":"distinct processors","facts":["I use Stripe","I use PayPal"]},
+ {"name":"changed batch value","facts":["I use migration batch limit of 48 records per transaction","I use migration batch limit of 24 records per transaction"]},
+ {"name":"changed branch","facts":["I prefer migration branch relocate/juniper-quay-pg","I prefer migration branch relocate/juniper-quay-d1"]},
+ {"name":"widening guard","facts":["Refunds are approved up to 500 EUR for orders under 30 days","Refunds are approved up to 500 EUR for orders"]},
+ {"name":"widen then genuine replacement","facts":["Refunds are approved up to 500 EUR for orders under 30 days","Refunds are approved up to 500 EUR for orders","Refunds are approved up to 300 EUR for orders under 30 days"]},
+ {"name":"negation flips","facts":["Refunds are not approved for orders under 30 days","Refunds are approved for orders under 30 days"]},
+ {"name":"grouped number","facts":["Refunds are approved up to 1,500 EUR for orders","Refunds are approved up to 500 EUR for orders"]},
+ {"name":"decimal number","facts":["I use timeout of 12.5 seconds for requests","I use timeout of 5 seconds for requests"]},
+ {"name":"month change","facts":["I prefer delivery in January for warehouse orders","I prefer delivery in February for warehouse orders"]},
+ {"name":"summary threshold","kind":"episode_summary","facts":["The user asked about billing","The user asked about billing issues"]},
+ {"name":"summary not above threshold","kind":"episode_summary","facts":["I use staging database stage-v1","I use staging database stage-v2. This replaces the earlier database."]},
+ {"name":"cross-kind isolated","kinds":["profile_fact","episode_summary"],"facts":["I prefer branch main","I prefer branch main"]},
+ {"name":"three generations","facts":["I use migration batch limit of 48 records per transaction","I use migration batch limit of 24 records per transaction","I use migration batch limit of 12 records per transaction"]},
+ {"name":"empty content","facts":["","something"]},
+ {"name":"equal timestamp ID ordering","equal_time":true,"facts":["my name is Alice","my name is Alice Chen"]},
+ {"name":"already superseded","statuses":["superseded","active","active"],"facts":["I prefer a blue theme","I prefer a green theme","I prefer a red theme"]}
+]

@@ -193,3 +193,47 @@ budget rejection/enforcement across 140 limits.
   still need measurement; the obsolete-episode query can scan subject
   memory history. A later integration should prove task resumption quality
   with synthetic histories and independent agents, not just short context.
+
+## Stage 4: deterministic lexical supersession (experimental)
+
+The existing projection compiler creates unkeyed memories, so this stage adapts
+the **legacy deterministic lexical path** in upstream
+`server/services/conflicts.py` and its shared `tokenization.py`: group by
+kind, Jaccard thresholds of 0.6 (facts) / 0.8 (other kinds), created/valid-from/id
+ordering, widening guard including numbers and negation, and explainable
+supersession/skip records. This is intentionally not the structured-claim
+registry, semantic or LLM reconcile pass, dedup, or complete Unicode casefold.
+The English/ASCII lexical scope is important.
+
+Run from cloudflare-d1 (with the existing root Python dev environment):
+
+    npm run test:conflicts
+    npm run test:conflicts-worker
+
+The Python reference calls the unmodified upstream `_legacy_resolve`, not a
+reimplementation. 19 fixed synthetic cases match status, successor, score,
+threshold, skip details and validity. A separate replay of the exact 60-episode
+Juniper Quay revision fixture from the handoff-test branch also matches the
+upstream decisions on the same snapshot, including all 51 lexical retirements.
+The four previously valid migration facts are superseded; all six current
+constraints remain. The previous 409-token context becomes 410 tokens under
+the same 420-token cap: old values disappear from the active facts section,
+but the explicit historical quotations remain in Recent history, as intended.
+No time or model token savings attributable to supersession alone are claimed.
+
+The D1 adaptation uses an additive experimental `conflicts.sql` migration.
+A bounded snapshot (max 256 active rows, 64 KB decision payload) refuses
+unhandled sizes; the D1 transactional batch compares the active ID snapshot
+before persisting statuses and audit records together. Audits contain IDs,
+rule, numeric score / threshold, counts and the loser's validity endpoint,
+not content. Repeated skips are deduplicated. Tests exercise a forced changed
+snapshot, concurrent callers, transactional rollback/retry and isolated
+subjects. The existing context assembly already excludes all-superseded raw
+episodes; mixed/historical summaries remain, matching upstream. Source time
+maps to legacy episode.created, since the D1 schema has no occurred_at.
+
+`compileAndResolveSubject` is a new opt-in experimental entry point. Unlike
+upstream's single Postgres transaction it performs compilation then resolution
+in two D1 transactions. A resolution failure must block serving fresh context;
+retry invokes resolution even if no new episodes remain. No production routes
+or database schema are changed. No remote deployment, no PR to upstream.

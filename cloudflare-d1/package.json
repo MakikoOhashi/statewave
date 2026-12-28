@@ -9,7 +9,9 @@
     "test:parity": "node parity/test.mjs",
     "test:storage": "node parity/storage-test.mjs",
     "test:context": "node parity/context-test.mjs",
-    "test:context-worker": "node parity/context-worker-test.mjs"
+    "test:context-worker": "node parity/context-worker-test.mjs",
+    "test:conflicts": "node parity/conflict-test.mjs",
+    "test:conflicts-worker": "node parity/conflict-worker-test.mjs"
   },
   "keywords": [],
   "author": "",
