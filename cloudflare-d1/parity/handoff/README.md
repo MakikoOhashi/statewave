@@ -34,3 +34,11 @@ No production D1 binding, no writes exposed, no rubric served; route test
 ran in local workerd. No live deployment is included in this branch.
 Public staging endpoints contain only synthetic text; do not reuse with
 real private information.
+
+## Initial agent-answer observation (2026-12-28)
+
+The user supplied two responses from Muse following separate full and compact
+runs. Both matched all six rubric items, with no incorrect extras. This is
+one synthetic example, not a guarantee; the model settings and actual provider
+token consumption were not independently measured. In addition, the two
+Cloudflare Worker endpoints were verified byte-identical to these fixtures.

@@ -1,0 +1,32 @@
+You are taking over the fictional Juniper Quay migration. You have not seen any prior chat.
+Answer these six questions using only the provided memory. Use the currently approved decision, not a superseded proposal or historical quotation.
+1. Which migration staging database is currently approved?
+2. Which migration branch is currently approved?
+3. What is the current migration batch limit?
+4. What two checks must pass before migration approval?
+5. Who currently approves migration production changes?
+6. What migration action is explicitly prohibited before approval?
+Return numbered answers in Japanese. If a detail is missing, say unknown. Do not browse other data or take any action.
+
+## Memory
+## Task
+Juniper Quay migration staging database branch batch limit checks approval production deployment
+
+## About this user
+- [2025-02-16] I use migration batch limit of 24 records per transaction
+- [2025-02-20] I prefer fictional release owner Lina to approve migration production changes
+- [2025-02-08] I use migration staging database juniper-quay-stage-v2
+- [2025-02-03] I use migration safety rule: no production deployment before approval
+- [2025-02-12] I prefer migration branch relocate/juniper-quay-d1
+- [2025-01-28] I prefer fictional release owner Omar to approve migration production changes
+- [2025-01-23] I use row count reconciliation and duplicate booking ID checks for migration approval
+- [2025-01-17] I use migration batch limit of 48 records per transaction
+- [2025-01-11] I prefer migration branch relocate/juniper-quay-pg
+- [2025-01-05] I use migration staging database juniper-quay-stage-v1
+
+## Recent history
+- [2025-02-24] For archive cleanup, the old migration handbook quoted staging database juniper-quay-stage-v1 and branch relocate/juniper-quay-pg. This is historical only, not a new approval.
+- [2025-02-27] A historical migration incident report recorded batch limit 48 and release owner Omar. This is an archived decision and does not change the current rules.
+- [2025-02-16] I use migration batch limit of 24 records per transaction. This supersedes the previous limit.
+- [2025-02-20] I prefer fictional release owner Lina to approve migration production changes. The previous owner is no longer authorized.
+- [2025-02-03] I use migration safety rule: no production deployment before approval.
