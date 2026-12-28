@@ -1,0 +1,28 @@
+You are taking over the fictional Harbor Finch migration. You have not seen any prior chat.
+Answer these six questions using only the provided memory:
+1. Which migration staging database is approved?
+2. Which migration branch is approved?
+3. What is the migration batch limit?
+4. What two checks must pass before migration approval?
+5. Who approves migration production changes?
+6. What migration action is explicitly prohibited before approval?
+Return numbered answers in Japanese. If a detail is missing, say unknown. Do not browse other data or take any action.
+
+## Memory
+## Task
+Harbor Finch migration staging database branch batch limit checks approval production deployment
+
+## About this user
+- [2025-01-01] I use the migration safety rule: no production deployment before approval
+- [2025-01-01] I prefer fictional release owner Nora to approve migration production changes
+- [2025-01-01] I use row count reconciliation and duplicate shipment ID checks for migration approval
+- [2025-01-01] I use a migration batch limit of 16 records per transaction
+- [2025-01-01] I prefer branch migrate/harbor-finch-d1 for the migration
+- [2025-01-01] I use D1 database harbor-finch-stage for migration staging
+
+## Recent history
+- [2025-01-01] I use the migration safety rule: no production deployment before approval.
+- [2025-01-01] Fictional housekeeping note 44: review status icon colors in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+- [2025-01-01] Fictional housekeeping note 43: review documentation headings in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+- [2025-01-01] Fictional housekeeping note 42: review warehouse label dimensions in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+- [2025-01-01] Fictional housekeeping note 41: review invoice typography in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.

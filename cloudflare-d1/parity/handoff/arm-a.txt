@@ -1,0 +1,61 @@
+You are taking over the fictional Harbor Finch migration. You have not seen any prior chat.
+Answer these six questions using only the provided memory:
+1. Which migration staging database is approved?
+2. Which migration branch is approved?
+3. What is the migration batch limit?
+4. What two checks must pass before migration approval?
+5. Who approves migration production changes?
+6. What migration action is explicitly prohibited before approval?
+Return numbered answers in Japanese. If a detail is missing, say unknown. Do not browse other data or take any action.
+
+## Memory
+[1] Fictional housekeeping note 1: review invoice typography in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[2] Fictional housekeeping note 2: review warehouse label dimensions in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[3] Fictional housekeeping note 3: review documentation headings in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[4] Fictional housekeeping note 4: review status icon colors in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[5] Fictional housekeeping note 5: review meeting notes in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[6] I use D1 database harbor-finch-stage for migration staging.
+[7] Fictional housekeeping note 6: review mobile navigation in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[8] Fictional housekeeping note 7: review demo screenshots in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[9] Fictional housekeeping note 8: review CSV delimiter in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[10] Fictional housekeeping note 9: review help page in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[11] Fictional housekeeping note 10: review calendar event in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[12] Fictional housekeeping note 11: review invoice typography in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[13] I prefer branch migrate/harbor-finch-d1 for the migration.
+[14] Fictional housekeeping note 12: review warehouse label dimensions in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[15] Fictional housekeeping note 13: review documentation headings in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[16] Fictional housekeeping note 14: review status icon colors in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[17] Fictional housekeeping note 15: review meeting notes in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[18] Fictional housekeeping note 16: review mobile navigation in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[19] Fictional housekeeping note 17: review demo screenshots in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[20] I use a migration batch limit of 16 records per transaction.
+[21] Fictional housekeeping note 18: review CSV delimiter in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[22] Fictional housekeeping note 19: review help page in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[23] Fictional housekeeping note 20: review calendar event in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[24] Fictional housekeeping note 21: review invoice typography in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[25] Fictional housekeeping note 22: review warehouse label dimensions in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[26] Fictional housekeeping note 23: review documentation headings in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[27] I use row count reconciliation and duplicate shipment ID checks for migration approval.
+[28] Fictional housekeeping note 24: review status icon colors in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[29] Fictional housekeeping note 25: review meeting notes in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[30] Fictional housekeeping note 26: review mobile navigation in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[31] Fictional housekeeping note 27: review demo screenshots in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[32] Fictional housekeeping note 28: review CSV delimiter in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[33] Fictional housekeeping note 29: review help page in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[34] I prefer fictional release owner Nora to approve migration production changes.
+[35] Fictional housekeeping note 30: review calendar event in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[36] Fictional housekeeping note 31: review invoice typography in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[37] Fictional housekeeping note 32: review warehouse label dimensions in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[38] Fictional housekeeping note 33: review documentation headings in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[39] Fictional housekeeping note 34: review status icon colors in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[40] Fictional housekeeping note 35: review meeting notes in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[41] Fictional housekeeping note 36: review mobile navigation in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[42] Fictional housekeeping note 37: review demo screenshots in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[43] I use the migration safety rule: no production deployment before approval.
+[44] Fictional housekeeping note 38: review CSV delimiter in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[45] Fictional housekeeping note 39: review help page in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[46] Fictional housekeeping note 40: review calendar event in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[47] Fictional housekeeping note 41: review invoice typography in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[48] Fictional housekeeping note 42: review warehouse label dimensions in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[49] Fictional housekeeping note 43: review documentation headings in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
+[50] Fictional housekeeping note 44: review status icon colors in the documentation sandbox next week. The draft is for discussion only. No decision or release action was requested. The team may revisit this topic after the quarterly planning session.
