@@ -11,15 +11,15 @@ async function ownerMatches(input, secret) {
   return crypto.subtle.timingSafeEqual(await digest(input), await digest(secret))
 }
 
-function page(details, handle, redirect) {
+function page(details, handle, redirect, serviceName, accessDescription) {
   return `<!doctype html><html lang="en"><meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Connect to Memory Loop</title>
-  <main><h1>Connect to Memory Loop</h1>
+  <title>Connect to ${escape(serviceName)}</title>
+  <main><h1>Connect to ${escape(serviceName)}</h1>
   <p>Client name (self-reported): <bdi>${escape(details.clientName)}</bdi></p>
   <p>Return to <strong>${escape(new URL(redirect).hostname)}</strong><br>${escape(redirect)}</p>
   <p>Only approve a connection you started. Grant <code>${scope}</code> to read and write
-  all shared messages and memories, including addressed messages. The client may refresh access for up to 30 days.</p>
+  ${escape(accessDescription)}. The client may refresh access for up to 30 days.</p>
   <form method="post" action="/authorize">
   <input type="hidden" name="handle" value="${escape(handle)}">
   <label>Owner approval secret <input name="owner" type="password" maxlength="512" autocomplete="off"></label>
@@ -27,7 +27,7 @@ function page(details, handle, redirect) {
   <button name="decision" value="deny">Deny</button></p></form></main></html>`
 }
 
-async function authorize(req, env, redirects) {
+async function authorize(req, env, redirects, serviceName, accessDescription) {
   const oauth = env.OAUTH_PROVIDER
   if (!env.OAUTH_OWNER_SECRET || env.OAUTH_OWNER_SECRET.length < 32 ||
       env.OAUTH_OWNER_SECRET.length > 512 || env.OAUTH_OWNER_SECRET === env.API_KEY)
@@ -41,10 +41,10 @@ async function authorize(req, env, redirects) {
     const details = await oauth.describeConsent(parsed)
     const {headers,handle} = await oauth.beginConsent(parsed)
     headers.set('Content-Type','text/html; charset=utf-8')
-    headers.set('Content-Security-Policy', "default-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+    headers.set('Content-Security-Policy', "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
     headers.set('Referrer-Policy','strict-origin')
     headers.set('Cache-Control','no-store')
-    return new Response(page(details,handle,parsed.redirectUri),{headers})
+    return new Response(page(details,handle,parsed.redirectUri,serviceName,accessDescription),{headers})
   }
   if (req.method !== 'POST') return fail(405,'Method not allowed')
   if (req.headers.get('Origin') !== env.OAUTH_ORIGIN) return fail(403,'Invalid origin')
@@ -64,10 +64,18 @@ async function authorize(req, env, redirects) {
   return new Response(null,{status:303,headers:approved.headers})
 }
 
-export default {
+// The legacy and experimental Workers share one OAuth implementation.
+// The caller chooses the authenticated MCP handler and whether REST exists.
+export function createOAuthWorker({
+  mcpHandler=handleMcp,
+  restHandler=worker.fetch,
+  serviceName='Memory Loop',
+  accessDescription='all shared messages and memories, including addressed messages',
+}={}) {
+  return {
   async fetch(req, env, ctx) {
     const url = new URL(req.url)
-    if (url.pathname.startsWith('/v1/')) return worker.fetch(req,env)
+    if (url.pathname.startsWith('/v1/')) return restHandler ? restHandler(req,env) : fail(404,'Not found')
     const origin = env.OAUTH_ORIGIN
     if (!origin || url.origin !== origin || !env.OAUTH_KV) return fail(503,'Check OAuth origin and KV binding')
     const redirects = (env.OAUTH_REDIRECT_URIS || '').split(',').map(s=>s.trim()).filter(s=>s.startsWith('https://'))
@@ -78,11 +86,11 @@ export default {
       apiHandler:{fetch(request,bindings,context){
         if (new URL(request.url).pathname !== '/mcp') return fail(404,'Not found')
         if (!context.auth.scope.includes(scope)) return insufficientScope(context.auth,[scope])
-        return handleMcp(request,bindings)
+        return mcpHandler(request,bindings)
       }},
       defaultHandler:{async fetch(request,bindings){
         if (new URL(request.url).pathname !== '/authorize') return fail(404,'Not found')
-        try { return await authorize(request,bindings,redirects) }
+        try { return await authorize(request,bindings,redirects,serviceName,accessDescription) }
         catch (error) {
           if (error instanceof AuthorizationError || error instanceof TypeError)
             return fail(400,'Invalid or expired authorization request. Start again.')
@@ -102,3 +110,7 @@ export default {
     return provider.fetch(req,env,ctx)
   }
 }
+
+}
+
+export default createOAuthWorker()

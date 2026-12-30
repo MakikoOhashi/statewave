@@ -12,7 +12,9 @@
     "test:context-worker": "node parity/context-worker-test.mjs",
     "test:conflicts": "node parity/conflict-test.mjs",
     "test:conflicts-worker": "node parity/conflict-worker-test.mjs",
-    "test:integration": "node parity/integration-test.mjs"
+    "test:integration": "node parity/integration-test.mjs",
+    "test:oauth-integration": "node parity/oauth-integration-test.mjs",
+    "test:oauth-legacy-regression": "node parity/oauth-legacy-regression-test.mjs"
   },
   "keywords": [],
   "author": "",

@@ -321,3 +321,7 @@ completed. Starting the standalone Wrangler dev server on the restricted test
 machine hit `uv_interface_addresses`; the bundled Miniflare/workerd MCP
 integration and all seven pre-existing regression commands passed. The
 standalone network-listening path is therefore not claimed verified here.
+
+## Stage 6: OAuth staging readiness
+
+See [OAUTH-STAGING.md](OAUTH-STAGING.md) for the isolated OAuth Worker, local tests, deployment template, and remote verification checklist. This is deployment preparation, not a live deployment.

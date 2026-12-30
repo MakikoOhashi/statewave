@@ -14,15 +14,15 @@ export default {
   if(path==='/v1/messages'&&req.method==='GET'){
    const args=Object.fromEntries(url.searchParams)
    for(const k of ['after','limit']) if(k in args) args[k]=/^\d+$/.test(args[k])?Number(args[k]):NaN
-   return run(env,'/v1/messages/read',args)
+   return runLegacyRoute(env,'/v1/messages/read',args)
   }
   if(req.method!=='POST') return json({},405)
   if(path==='/v1/messages/read') return json({},404)
-  return run(env,path,await req.json().catch(()=>null))
+  return runLegacyRoute(env,path,await req.json().catch(()=>null))
  }
 }
 
-async function run(env,path,b){
+export async function runLegacyRoute(env,path,b){
   if(path==='/v1/messages'||path==='/v1/messages/read') return messages(env.DB,path,b)
   const s=b?.subject_id
   if(!valid(s)||new TextEncoder().encode(s).length>64) return json({error:'Invalid subject_id'},400)
@@ -92,5 +92,5 @@ async function run(env,path,b){
  }
 
 export function handleMcp(req,env){
- return mcp(req,(route,args)=>run(env,route,args))
+ return mcp(req,(route,args)=>runLegacyRoute(env,route,args))
 }

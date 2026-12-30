@@ -1,0 +1,18 @@
+{
+  "name": "statewave-d1-oauth-stage",
+  "main": "oauth-integration.mjs",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "PARITY_MODE": "oauth-staging",
+    "OAUTH_ORIGIN": "https://statewave-d1-oauth-stage.REPLACE_SUBDOMAIN.workers.dev",
+    "OAUTH_REDIRECT_URIS": "https://chatgpt.com/connector_platform_oauth_redirect"
+  },
+  "d1_databases": [
+    {"binding": "DB", "database_name": "statewave-d1-oauth-stage", "database_id": "00000000-0000-0000-0000-000000000000"}
+  ],
+  "kv_namespaces": [
+    {"binding": "OAUTH_KV", "id": "00000000000000000000000000000000"}
+  ]
+}

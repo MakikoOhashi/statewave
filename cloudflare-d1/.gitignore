@@ -6,3 +6,5 @@ wrangler.oauth.vm.jsonc
 .dev.vars.*
 .env
 .env.*
+
+parity/wrangler.oauth-stage.local.jsonc

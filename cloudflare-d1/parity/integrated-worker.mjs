@@ -1,6 +1,6 @@
 // Experimental single-owner, local-only entry point. Do not deploy with real data.
 // Reuse the existing MCP transport, episode/message ingestion, and stages 1–4.
-import legacy from '../worker.mjs';
+import {runLegacyRoute} from '../worker.mjs';
 import {mcp} from '../mcp.mjs';
 import {compileAndResolveSubject} from './conflicts.mjs';
 import {assembleContext,ContextNotReadyError} from './context.mjs';
@@ -16,6 +16,12 @@ export default {
     if(!env.API_KEY||req.headers.get('Authorization')!=='Bearer '+env.API_KEY)
       return error('Unauthorized',401);
     if(url.pathname!=='/mcp')return error('Not found',404);
+    return handleIntegratedMcp(req,env);
+  }
+};
+
+// Only authenticated wrappers may call this module-internal dispatch.
+export function handleIntegratedMcp(req,env){
     return mcp(req,async(route,args)=>{
       // Transport schemas validate types and fields. Enforce the smaller
       // storage subject byte limit before any read or write.
@@ -47,17 +53,9 @@ export default {
       // Only these three routes use the existing ingestion/reading implementation;
       // its legacy compile and context routes are never reachable from here.
       if(['/v1/episodes','/v1/messages','/v1/messages/read'].includes(route)){
-        // POST /v1/messages/read is intentionally not exposed by legacy REST;
-        // use its GET endpoint with the MCP arguments.
-        const read=route==='/v1/messages/read';
-        const path=read?'/v1/messages?'+new URLSearchParams(args):route;
-        return legacy.fetch(new Request(url.origin+path,{
-          method:read?'GET':'POST',
-          headers:{Authorization:'Bearer '+env.API_KEY,'Content-Type':'application/json'},
-          ...(read?{}:{body:JSON.stringify(args)})
-        }),env);
+        // In-process call, not a public REST route and no synthetic API key.
+        return runLegacyRoute(env,route,args);
       }
       return error('Not found',404);
     });
-  }
-};
+}
