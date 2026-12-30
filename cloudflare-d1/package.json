@@ -11,7 +11,8 @@
     "test:context": "node parity/context-test.mjs",
     "test:context-worker": "node parity/context-worker-test.mjs",
     "test:conflicts": "node parity/conflict-test.mjs",
-    "test:conflicts-worker": "node parity/conflict-worker-test.mjs"
+    "test:conflicts-worker": "node parity/conflict-worker-test.mjs",
+    "test:integration": "node parity/integration-test.mjs"
   },
   "keywords": [],
   "author": "",

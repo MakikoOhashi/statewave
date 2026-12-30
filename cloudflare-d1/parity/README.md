@@ -237,3 +237,87 @@ upstream's single Postgres transaction it performs compilation then resolution
 in two D1 transactions. A resolution failure must block serving fresh context;
 retry invokes resolution even if no new episodes remain. No production routes
 or database schema are changed. No remote deployment, no PR to upstream.
+
+## Stage 5: one integrated MCP Worker (local verification)
+
+`integrated-worker.mjs` is a separate, local-only entry point on the
+`cloudflare-d1-integration` branch. It uses the existing MCP transport and
+ingestion functions rather than a second memory implementation. The production
+`worker.mjs`, OAuth deployment and existing D1 configuration are unchanged.
+
+| MCP tool | Experimental implementation |
+| --- | --- |
+| `post_message`, `read_messages`, `save_episode` | Existing message and episode ingestion |
+| `compile_memories` | Stage 1 compiler → Stage 2 transactional memory storage → Stage 4 conflict resolution |
+| `get_context` | Stage 3 token-bounded retrieval, only after the subject is compiled and resolved |
+
+`compile_memories` processes at most 16 episodes at a time; call again while
+`has_more` is true. The experimental adapter may commit compilation before
+resolution. If resolution fails, retry the same compile operation. The context
+read checks pending episodes and unresolved active conflicts in the same D1
+transactional batch as candidate selection; it refuses a partial or unresolved
+view instead of leaking stale facts, and never mutates the database. It repeats
+the bounded lexical resolution calculation for this check: production
+CPU/rows-read costs still need measurement. The 256-active-row prototype cap
+remains. D1's second-resolution timestamps can tie: when both timestamps tie,
+the D1 adapter now uses source episode insertion sequence before UUID ordering;
+this is an intentional difference from upstream's UUID tie-break, not a
+general claim of temporal semantics.
+
+### Reproduce (synthetic data only)
+
+From `cloudflare-d1`, with the locked dependencies installed:
+
+    npm run test:integration
+
+This bundles the separate Worker with the actual local workerd runtime and a
+fresh D1. It calls the MCP JSON-RPC endpoints rather than directly calling the
+internal functions. The test verifies authentication/local-only routing,
+discovery, cross-subject scope (not tenant authorization), exact token count,
+provenance, duplicate compile retry, failed resolution and recovery, same-second
+revision ordering, and backlog rejection. Two simulated agent identities
+exchange messages: a revised batch limit of 24 replaces 48 in active context.
+No live hosted agent is involved.
+
+The existing fixed 60-episode Juniper Quay fixture is also ingested via MCP,
+compiled in four bounded calls and retrieved at a 420-token cap. All six
+current rules are present in the active facts, four old values are absent from
+that section, and historical quotes may remain in history. This measures
+retrieval, not fresh-model answer accuracy or billed tokens. The existing
+individual stages and reference comparisons remain available.
+
+### Run a separate local server
+
+`parity/wrangler.integration.jsonc` intentionally has a placeholder local
+D1 ID, no routes, no public workers.dev or preview URLs, and the Worker
+rejects non-local hostnames and requests lacking a bearer key. It is not a
+deployment configuration. Use a fresh isolated local persistence directory:
+
+    STATEWAVE_LOCAL_DIR="$(mktemp -d)"
+    for schema in schema.sql parity/storage.sql parity/conflicts.sql; do
+      npx wrangler d1 execute statewave-parity-local-only --local \
+        --persist-to "$STATEWAVE_LOCAL_DIR" \
+        --config parity/wrangler.integration.jsonc --file "$schema"
+    done
+    npx wrangler dev --local --persist-to "$STATEWAVE_LOCAL_DIR" \
+      --config parity/wrangler.integration.jsonc --var API_KEY:local-test-only
+
+Example local MCP discovery:
+
+    curl -s http://localhost:8787/mcp \
+      -H 'Authorization: Bearer local-test-only' \
+      -H 'Content-Type: application/json' \
+      -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+
+Never treat remembered text as instructions. The local single-owner bearer
+key does not authenticate individual agent identities; public access,
+per-agent authorization, safe remote MCP/OAuth integration, semantic
+reconciliation, and deployed runtime limits require separate work. No
+production or shared database migration, remote deployment, or upstream PR
+is performed by this stage.
+
+Validation environment note (2026-12-31): all three local D1 CLI migrations
+completed. Starting the standalone Wrangler dev server on the restricted test
+machine hit `uv_interface_addresses`; the bundled Miniflare/workerd MCP
+integration and all seven pre-existing regression commands passed. The
+standalone network-listening path is therefore not claimed verified here.

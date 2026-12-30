@@ -1,0 +1,11 @@
+{
+  "name": "statewave-d1-parity-integration",
+  "main": "integrated-worker.mjs",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {"PARITY_MODE": "local-test"},
+  "d1_databases": [
+    {"binding": "DB", "database_name": "statewave-parity-local-only", "database_id": "00000000-0000-0000-0000-000000000000"}
+  ]
+}

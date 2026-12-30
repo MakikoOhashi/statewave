@@ -26,7 +26,10 @@ export function widens(a,b){
 }
 const time=s=>s==null?-Infinity:Date.parse(s.includes('T')?s:s.replace(' ','T')+'Z');
 const cmp=(a,b)=>a<b?-1:a>b?1:0;
-const sort=(a,b)=>cmp(time(a.created_at),time(b.created_at))||cmp(time(a.valid_from),time(b.valid_from))||cmp(a.id,b.id);
+// D1 timestamps default to whole seconds. For ties in both timestamps use
+// D1 episode insertion order if present; bare upstream fixtures retain the
+// original UUID tie-break. This is an intentional D1-specific deviation.
+const sort=(a,b)=>cmp(time(a.created_at),time(b.created_at))||cmp(time(a.valid_from),time(b.valid_from))||(a.episode_seq!=null&&b.episode_seq!=null?cmp(a.episode_seq,b.episode_seq):0)||cmp(a.id,b.id);
 export function resolveLegacy(input,{now=new Date().toISOString()}={}){
   const rows=input.map(r=>({...r})),groups=new Map(),decisions=[];
   for(const r of rows){if(!groups.has(r.kind))groups.set(r.kind,[]);groups.get(r.kind).push(r);}
@@ -50,13 +53,16 @@ export function resolveLegacy(input,{now=new Date().toISOString()}={}){
   return {rows,decisions,superseded_ids:decisions.filter(d=>d.rule==='lexical').map(d=>d.superseded_memory_id)};
 }
 
-const MAX_ACTIVE=256;
+export const MAX_ACTIVE=256;
 const scope="m.compiler_version=? AND e.subject=? AND m.status='active'";
-export async function resolveSubjectConflicts(db,subject_id){
+export function activeSnapshotQuery(db,subject_id){
   if(typeof subject_id!=='string'||!subject_id.trim()||new TextEncoder().encode(subject_id).length>64)throw new TypeError('Invalid subject_id');
-  const {results:rows}=await db.prepare(`SELECT m.id,m.kind,m.content,m.status,m.created_at,e.created AS valid_from
+  return db.prepare(`SELECT m.id,m.kind,m.content,m.status,m.created_at,e.created AS valid_from,e.seq AS episode_seq
     FROM parity_memories m JOIN episodes e ON e.id=m.episode_id WHERE ${scope} ORDER BY m.created_at,m.id LIMIT ?`)
-    .bind(COMPILER_VERSION,subject_id,MAX_ACTIVE+1).all();
+    .bind(COMPILER_VERSION,subject_id,MAX_ACTIVE+1);
+}
+export async function resolveSubjectConflicts(db,subject_id){
+  const {results:rows}=await activeSnapshotQuery(db,subject_id).all();
   // A bounded prototype must refuse rather than silently compare a partial set.
   if(rows.length>MAX_ACTIVE)throw new RangeError('Conflict snapshot exceeds prototype limit');
   const result=resolveLegacy(rows);

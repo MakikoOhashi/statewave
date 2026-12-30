@@ -3,6 +3,9 @@
 import {Tiktoken} from 'js-tiktoken/lite';
 import ranks from 'js-tiktoken/ranks/cl100k_base';
 import {COMPILER_VERSION} from './storage.mjs';
+import {activeSnapshotQuery,MAX_ACTIVE,resolveLegacy} from './conflicts.mjs';
+
+export class ContextNotReadyError extends Error {}
 
 const encoder = new Tiktoken(ranks);
 export const countTokens = text => encoder.encode(text, [], []).length;
@@ -41,7 +44,7 @@ const episodeLine=row=>'- ['+row.source+'/'+row.type+'] '+(row.body?short(row.bo
 // Internal, single-owner experimental adapter. Candidates are ordered exactly
 // as upstream's lexical pool, with source time = created (legacy D1 has no
 // occurred_at). No semantic retrieval, sessions, policies, receipt or TTL.
-export async function fetchCandidates(db, subject_id){
+export async function fetchCandidates(db, subject_id, {requireResolved=false}={}){
   if(typeof subject_id!=='string'||!subject_id.trim()||new TextEncoder().encode(subject_id).length>64) throw new TypeError('Invalid subject_id');
   const queries=Object.entries({profile_fact:50,procedure:20,episode_summary:30}).map(([kind,limit])=>
     db.prepare(`SELECT m.*,e.created AS valid_from FROM parity_memories m
@@ -51,7 +54,21 @@ export async function fetchCandidates(db, subject_id){
     WHERE subject=? ORDER BY created DESC,id DESC LIMIT 30`).bind(subject_id));
   queries.push(db.prepare(`SELECT e.id FROM episodes e JOIN parity_memories m ON m.episode_id=e.id
     WHERE e.subject=? AND m.compiler_version=? GROUP BY e.id HAVING SUM(m.status='active')=0`).bind(subject_id,COMPILER_VERSION));
+  if(requireResolved){
+    queries.push(db.prepare(`SELECT EXISTS(SELECT 1 FROM episodes e WHERE e.subject=?
+      AND NOT EXISTS(SELECT 1 FROM parity_compiled_episodes p WHERE p.episode_id=e.id AND p.compiler_version=?)) AS pending`)
+      .bind(subject_id,COMPILER_VERSION));
+    queries.push(activeSnapshotQuery(db,subject_id));
+  }
+  // Read readiness and candidates in the same transactional batch. Never
+  // return unresolved memories or raw episodes arriving between separate reads.
   const results=await db.batch(queries);
+  if(requireResolved){
+    if(results[5].results[0].pending)throw new ContextNotReadyError('Uncompiled episodes; compile before reading context');
+    const active=results[6].results;
+    if(active.length>MAX_ACTIVE)throw new ContextNotReadyError('Conflict snapshot exceeds prototype limit');
+    if(resolveLegacy(active).superseded_ids.length)throw new ContextNotReadyError('Unresolved conflicts; retry compilation');
+  }
   return {memories:results.slice(0,3).flatMap(r=>r.results).map(m=>({...m,source_episode_ids:[m.episode_id]})),
     episodes:results[3].results.reverse(),obsolete:results[4].results.map(r=>r.id)};
 }
@@ -97,6 +114,6 @@ export function assembleCandidates({memories,episodes,obsolete=[]},task,max_toke
   const assembled_context=render();
   return {task,assembled_context,token_estimate:countTokens(assembled_context),provenance,source_episode_ids:sources};
 }
-export async function assembleContext(db,subject_id,task,{max_tokens=512}={}){
-  return {subject_id,...assembleCandidates(await fetchCandidates(db,subject_id),task,max_tokens)};
+export async function assembleContext(db,subject_id,task,{max_tokens=512,requireResolved=false}={}){
+  return {subject_id,...assembleCandidates(await fetchCandidates(db,subject_id,{requireResolved}),task,max_tokens)};
 }
