@@ -11,6 +11,7 @@ const origin='https://statewave-d1-oauth-stage.invalid';
 const resource=origin+'/mcp';
 const chatgpt_redirect_uri='https://chatgpt.com/connector_platform_oauth_redirect';
 const muse_redirect_uri='https://agent.meta.ai/api/hatch/oauth/callback';
+const cue_redirect_uri='https://manus.im/api/webhook/mcp/callback';
 const owner=randomBytes(32).toString('hex');
 const bundle=await build({entryPoints:[new URL('./oauth-integration.mjs',import.meta.url).pathname],write:false,bundle:true,external:['cloudflare:workers'],format:'esm',platform:'browser',target:'es2022'});
 const mf=new Miniflare({telemetry:{enabled:false},enableDevRegistry:false,workers:[{config:{
@@ -19,7 +20,7 @@ const mf=new Miniflare({telemetry:{enabled:false},enableDevRegistry:false,worker
   env:{
     DB:{type:'d1',id:'oauth-parity-d1'},OAUTH_KV:{type:'kv',id:'oauth-parity-kv'},
     PARITY_MODE:{type:'text',value:'oauth-staging'},OAUTH_ORIGIN:{type:'text',value:origin},
-    OAUTH_REDIRECT_URIS:{type:'text',value:chatgpt_redirect_uri+','+muse_redirect_uri},
+    OAUTH_REDIRECT_URIS:{type:'text',value:chatgpt_redirect_uri+','+muse_redirect_uri+','+cue_redirect_uri},
     OAUTH_OWNER_SECRET:{type:'text',value:owner}
   }
 }}]});
@@ -89,7 +90,7 @@ async function client(redirect_uri=chatgpt_redirect_uri){
     assert.equal(response.headers.get('Cache-Control'),'no-store');
     const success=await response.text();
     assert.match(success,/承認を受け付けました/);
-    assert.ok(success.includes((redirect_uri===muse_redirect_uri?'Muse':'ChatGPT')+'に戻る'));
+    assert.ok(success.includes((redirect_uri===muse_redirect_uri?'Muse':redirect_uri===cue_redirect_uri?'manus.im':'ChatGPT')+'に戻る'));
     assert.match(success,/location.replace\(document.getElementById\('callback'\).href\)/);
     assert.ok(response.headers.getSetCookie().length,'browser-bound cookie cleared');
     const replay=await check(submit('approve',owner),400,'second consent submission');
@@ -127,6 +128,7 @@ try{
   const fragment=await (await check(register('https://invalid.example/callback#fragment-secret'),400,'invalid fragment')).json();
   assert.doesNotMatch(fragment.error_description,/fragment-secret/);
   await check(register('https://agent.meta.ai/api/hatch/oauth/not-callback'),400,'exact Muse callback path');
+  await check(register('https://manus.im/api/webhook/mcp/not-callback'),400,'exact Cue callback path');
   await check(fetch(resource.replace('https:','http:')),503,'HTTPS only');
   console.log('PASS protected resource, issuer, PKCE metadata, unauthenticated and invalid redirect rejection');
 
@@ -143,7 +145,10 @@ try{
   const b=await client(muse_redirect_uri);
   const grantB=await (await check(b.exchange(await b.approve()),200,'independent client')).json();
   assert.notEqual(grantA.access_token,grantB.access_token);
-  console.log('PASS owner approval, denial, callback, PKCE verifier and two independent OAuth grants');
+  const c=await client(cue_redirect_uri);
+  const grantC=await (await check(c.exchange(await c.approve()),200,'independent Cue client')).json();
+  assert.equal(new Set([grantA.access_token,grantB.access_token,grantC.access_token]).size,3);
+  console.log('PASS owner approval, denial, callback, PKCE verifier and three independent OAuth grants');
 
   // A legitimate OAuth grant cannot read/write if the dedicated marker is missing.
   await check(rpc(grantA.access_token,'tools/list'),503,'unmarked database');
@@ -162,6 +167,8 @@ try{
   const result=await call(grantA.access_token,'get_context',{subject_id,task:'migration batch limit records',max_tokens:120});
   assert.match(result.assembled_context,/24 records/);
   assert.doesNotMatch(result.assembled_context,/48 records/);
+  const cueResult=await call(grantC.access_token,'get_context',{subject_id,task:'migration batch limit records',max_tokens:120});
+  assert.equal(cueResult.assembled_context,result.assembled_context);
   assert.ok(result.token_estimate<=120);
   assert.ok(Object.values(result.source_episode_ids).flat().includes(revision.episode_id));
   assert.equal((await call(grantA.access_token,'compile_memories',{subject_id})).memories_created,0);
