@@ -8,6 +8,7 @@ const unavailable=message=>new Response(message,{status:503,headers:{'Cache-Cont
 const oauth=createOAuthWorker({
   restHandler:null,
   consentUi,
+  describeRejectedCallbacks:true,
   serviceName:'Statewave D1 – experimental staging',
   accessDescription:'all synthetic staging messages and memories. Do not connect real personal or customer data',
   async mcpHandler(req,env){
