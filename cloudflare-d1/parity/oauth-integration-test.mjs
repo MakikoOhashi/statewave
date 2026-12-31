@@ -118,7 +118,14 @@ try{
   assert.equal(issuer.issuer,origin);
   assert.deepEqual(issuer.code_challenge_methods_supported,['S256']);
   await check(rpc('not-a-token','tools/list'),401,'invalid bearer');
-  await check(register('https://invalid.example/callback'),400,'redirect allowlist');
+  const rejected=await (await check(register('https://invalid.example/callback'),400,'redirect allowlist')).json();
+  assert.equal(rejected.error,'invalid_redirect_uri');
+  assert.match(rejected.error_description,/rejected HTTPS callback\(s\): https:\/\/invalid\.example\/callback/);
+  const redacted=await (await check(register('https://invalid.example/callback?secret=synthetic-token'),400,'redacted callback')).json();
+  assert.match(redacted.error_description,/query\/fragment omitted/);
+  assert.doesNotMatch(redacted.error_description,/synthetic-token/);
+  const fragment=await (await check(register('https://invalid.example/callback#fragment-secret'),400,'invalid fragment')).json();
+  assert.doesNotMatch(fragment.error_description,/fragment-secret/);
   await check(register('https://agent.meta.ai/api/hatch/oauth/not-callback'),400,'exact Muse callback path');
   await check(fetch(resource.replace('https:','http:')),503,'HTTPS only');
   console.log('PASS protected resource, issuer, PKCE metadata, unauthenticated and invalid redirect rejection');
