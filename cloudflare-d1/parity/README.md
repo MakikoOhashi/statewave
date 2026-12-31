@@ -324,4 +324,14 @@ standalone network-listening path is therefore not claimed verified here.
 
 ## Stage 6: OAuth staging readiness
 
-See [OAUTH-STAGING.md](OAUTH-STAGING.md) for the isolated OAuth Worker, local tests, deployment template, and remote verification checklist. This is deployment preparation, not a live deployment.
+See [OAUTH-STAGING.md](OAUTH-STAGING.md) for the isolated OAuth Worker, local tests, deployment template, and remote verification checklist. The staging deployment was subsequently exercised with independently authorized Dot and Muse clients; see the live trial below.
+
+
+## Live cross-agent handoff trial
+
+[Atlas Cove: reproduction fixture and observed results](ATLAS-COVE-HANDOFF.md).
+On 2026-12-31, two separately authorized clients recovered all six current
+constraints from a 319-token context, after 22 synthetic messages and four
+revisions. Estimated context-text reduction: 82% (1,770 → 319 tokens).
+This single observed trial is not a billed-token measurement or a general
+accuracy benchmark.
