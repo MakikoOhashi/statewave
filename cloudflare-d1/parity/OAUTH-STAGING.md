@@ -137,3 +137,18 @@ transaction, check the app's connection status before starting a new one.
 Legacy Worker presentation is unchanged. The local OAuth integration test
 checks the nonce, first/second submit behavior, rejected missing cookie,
 owner/Origin mismatch, consumed transaction, and successful grant.
+
+
+### Third-client staging check (Cue, 2026-12-31)
+
+Cue's dynamic registration initially returned invalid_redirect_uri. A live
+staging log identified its actual HTTPS callback as
+`https://manus.im/api/webhook/mcp/callback`. Add **only that exact URI** when
+the owner has requested the Cue connection; do not broaden the allowlist.
+The staging-only diagnostic returns the rejected caller-supplied HTTPS
+origin/path, with query, fragment and credentials excluded. The legacy
+Worker retains its generic rejection. Local integration tests now check
+three independent simulated OAuth grants and matching compiled context.
+Remote registration of the exact Cue callback returned 201, a different
+path 400, and unauthenticated MCP 401. Actual Cue approval and retrieval
+remain separate live-client checks.
