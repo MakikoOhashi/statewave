@@ -5,6 +5,7 @@ import {randomBytes,createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {build} from 'esbuild';
 import {Miniflare} from 'miniflare';
+import {runInNewContext} from 'node:vm';
 
 const origin='https://statewave-d1-oauth-stage.invalid';
 const resource=origin+'/mcp';
@@ -53,14 +54,37 @@ async function client(){
     const html=await page.text();
     assert.match(html,/experimental staging/);
     assert.match(html,/Do not connect real personal or customer data/);
+    const script=html.match(/<script nonce="([^"]+)">([\s\S]*?)<\/script>/);
+    assert.ok(script,'staging submit feedback script');
+    assert.ok(page.headers.get('Content-Security-Policy').includes("script-src 'nonce-"+script[1]+"'"));
+    assert.match(html,/name="owner" type="password"/);
+    assert.match(html,/name="decision" value="approve"/);
+    let onSubmit;
+    const status={textContent:''}, attrs={}, buttonAttrs={};
+    const fakeForm={addEventListener(event, cb){assert.equal(event,'submit');onSubmit=cb;},setAttribute(k,v){attrs[k]=v;},querySelectorAll(){return [{setAttribute(k,v){buttonAttrs[k]=v;}}];}};
+    runInNewContext(script[2],{document:{getElementById(id){return id==='consent'?fakeForm:status;}}});
+    let prevented=0;
+    onSubmit({preventDefault(){prevented++;}});
+    assert.equal(prevented,0,'first submission is native');
+    assert.equal(attrs['aria-busy'],'true');
+    assert.equal(buttonAttrs['aria-disabled'],'true');
+    assert.match(status.textContent,/処理中/);
+    onSubmit({preventDefault(){prevented++;}});
+    assert.equal(prevented,1,'second submission blocked');
     const handle=html.match(/name="handle" value="([^"]+)"/)[1];
-    return (decision,secret,from=origin)=>post('/authorize',new URLSearchParams({decision,owner:secret,handle}),{Cookie:cookie,Origin:from});
+    return (decision,secret,from=origin,binding=cookie)=>post('/authorize',new URLSearchParams({decision,owner:secret,handle}),{Cookie:binding,Origin:from});
   }
   async function approve(){
     const submit=await open();
-    await check(submit('approve','wrong'),403,'owner authentication');
-    await check(submit('approve','wrong','https://invalid.example'),403,'origin validation');
+    const wrong=await check(submit('approve','wrong'),403,'owner authentication');
+    assert.match(await wrong.text(),/owner-secret/);
+    const wrongOrigin=await check(submit('approve','wrong','https://invalid.example'),403,'origin validation');
+    assert.match(await wrongOrigin.text(),/エラーコード: origin/);
+    const noCookie=await check(submit('approve',owner,origin,''),400,'missing browser cookie');
+    assert.match(await noCookie.text(),/browser-binding/);
     const response=await check(submit('approve',owner),303,'consent approval');
+    const replay=await check(submit('approve',owner),400,'second consent submission');
+    assert.match(await replay.text(),/consent-used-or-expired/);
     const url=new URL(response.headers.get('location'));
     assert.equal(url.origin+url.pathname,redirect_uri);
     assert.equal(url.searchParams.get('state'),'synthetic');

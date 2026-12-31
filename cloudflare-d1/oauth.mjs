@@ -27,36 +27,38 @@ function page(details, handle, redirect, serviceName, accessDescription) {
   <button name="decision" value="deny">Deny</button></p></form></main></html>`
 }
 
-async function authorize(req, env, redirects, serviceName, accessDescription) {
+async function authorize(req, env, redirects, serviceName, accessDescription, consentUi) {
+  const errorPage = (status, message, code) => consentUi ? consentUi.consentError(status, code) : fail(status, message)
   const oauth = env.OAUTH_PROVIDER
   if (!env.OAUTH_OWNER_SECRET || env.OAUTH_OWNER_SECRET.length < 32 ||
       env.OAUTH_OWNER_SECRET.length > 512 || env.OAUTH_OWNER_SECRET === env.API_KEY)
-    return fail(503,'Owner approval is not configured')
+    return errorPage(503,'Owner approval is not configured','owner-not-configured')
   if (req.method === 'GET') {
     const parsed = await oauth.parseAuthRequest(req)
     if (!redirects.includes(parsed.redirectUri) || parsed.codeChallengeMethod !== 'S256' ||
         !/^[\w-]{43}$/.test(parsed.codeChallenge ?? '') ||
         parsed.scope.some(s => ![scope,'offline_access'].includes(s)))
-      return fail(400,'Invalid callback, scope or PKCE challenge')
+      return errorPage(400,'Invalid callback, scope or PKCE challenge','callback-invalid')
     const details = await oauth.describeConsent(parsed)
     const {headers,handle} = await oauth.beginConsent(parsed)
+    const document = consentUi?.consentDocument(details,handle,parsed.redirectUri,serviceName,accessDescription)
     headers.set('Content-Type','text/html; charset=utf-8')
-    headers.set('Content-Security-Policy', "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+    headers.set('Content-Security-Policy', document?.policy ?? "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
     headers.set('Referrer-Policy','strict-origin')
     headers.set('Cache-Control','no-store')
-    return new Response(page(details,handle,parsed.redirectUri,serviceName,accessDescription),{headers})
+    return new Response(document?.html ?? page(details,handle,parsed.redirectUri,serviceName,accessDescription),{headers})
   }
   if (req.method !== 'POST') return fail(405,'Method not allowed')
-  if (req.headers.get('Origin') !== env.OAUTH_ORIGIN) return fail(403,'Invalid origin')
+  if (req.headers.get('Origin') !== env.OAUTH_ORIGIN) return errorPage(403,'Invalid origin','origin')
   const form = await req.formData()
   const handle = String(form.get('handle'))
   if (form.get('decision') !== 'approve') {
     const {headers} = await oauth.denyConsent(req,handle)
     return new Response(null,{status:303,headers})
   }
-  if (!await ownerMatches(form.get('owner'),env.OAUTH_OWNER_SECRET)) return fail(403,'Approval failed')
+  if (!await ownerMatches(form.get('owner'),env.OAUTH_OWNER_SECRET)) return errorPage(403,'Approval failed','owner-secret')
   const approved = await oauth.approveConsent(req,handle,{scope:[scope]})
-  if (!redirects.includes(approved.request.redirectUri)) return fail(403,'Callback disabled')
+  if (!redirects.includes(approved.request.redirectUri)) return errorPage(403,'Callback disabled','callback-invalid')
   const {redirectTo} = await oauth.completeAuthorization({
     request:approved.request, userId:'owner', metadata:{}, scope:[scope], props:{}
   })
@@ -71,6 +73,7 @@ export function createOAuthWorker({
   restHandler=worker.fetch,
   serviceName='Memory Loop',
   accessDescription='all shared messages and memories, including addressed messages',
+  consentUi=null,
 }={}) {
   return {
   async fetch(req, env, ctx) {
@@ -90,10 +93,10 @@ export function createOAuthWorker({
       }},
       defaultHandler:{async fetch(request,bindings){
         if (new URL(request.url).pathname !== '/authorize') return fail(404,'Not found')
-        try { return await authorize(request,bindings,redirects,serviceName,accessDescription) }
+        try { return await authorize(request,bindings,redirects,serviceName,accessDescription,consentUi) }
         catch (error) {
           if (error instanceof AuthorizationError || error instanceof TypeError)
-            return fail(400,'Invalid or expired authorization request. Start again.')
+            return consentUi ? consentUi.consentError(400,consentUi.classifyConsentError(error)) : fail(400,'Invalid or expired authorization request. Start again.')
           throw error
         }
       }},

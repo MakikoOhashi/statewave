@@ -121,3 +121,17 @@ changing the owner secret alone does not revoke existing grants.
 References: [Wrangler config](https://developers.cloudflare.com/workers/wrangler/configuration/),
 [KV namespaces](https://developers.cloudflare.com/kv/concepts/kv-namespaces/),
 [Workers limits](https://developers.cloudflare.com/workers/platform/limits/).
+
+### Owner consent screen
+
+The staging Worker uses a mobile-friendly consent page with immediate submit
+feedback and browser-side duplicate-submit prevention. The authorization
+request, secret, Origin, browser-binding cookie, PKCE, and callback allowlist
+are still checked by the original OAuth provider. Diagnostic error labels
+distinguish owner-secret mismatch, missing/mismatched browser binding,
+expired/already-consumed transactions, and invalid requests without exposing
+credentials, handles, cookies, or raw provider diagnostics. On an expired
+transaction, check the app's connection status before starting a new one.
+Legacy Worker presentation is unchanged. The local OAuth integration test
+checks the nonce, first/second submit behavior, rejected missing cookie,
+owner/Origin mismatch, consumed transaction, and successful grant.

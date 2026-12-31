@@ -2,10 +2,12 @@
 // Single owner, isolated D1 and OAuth KV, synthetic data only.
 import {createOAuthWorker} from '../oauth.mjs';
 import {handleIntegratedMcp} from './integrated-worker.mjs';
+import * as consentUi from './consent-ui.mjs';
 
 const unavailable=message=>new Response(message,{status:503,headers:{'Cache-Control':'no-store'}});
 const oauth=createOAuthWorker({
   restHandler:null,
+  consentUi,
   serviceName:'Statewave D1 – experimental staging',
   accessDescription:'all synthetic staging messages and memories. Do not connect real personal or customer data',
   async mcpHandler(req,env){
