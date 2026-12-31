@@ -2,6 +2,7 @@
 // browser-bound transaction, callback, scope and PKCE in oauth.mjs.
 const esc = value => String(value).replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
 const nonce = () => crypto.randomUUID().replaceAll('-', '');
+const destinationLabel = url => ({'chatgpt.com':'ChatGPT','agent.meta.ai':'Muse'}[url.hostname] ?? url.hostname);
 const style = `
 :root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}
 body{margin:0;padding:24px 16px;display:grid;place-items:start center}
@@ -17,6 +18,7 @@ form[aria-busy=true] button{pointer-events:none;opacity:.65}
 `;
 export function consentDocument(details, handle, redirect, serviceName, accessDescription) {
   const n = nonce();
+  const destination = esc(destinationLabel(new URL(redirect)));
   const html = `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Connect to ${esc(serviceName)}</title><style nonce="${n}">${style}</style>
 <main><h1>Statewave D1 接続の承認</h1><small>${esc(serviceName)} / experimental staging</small>
@@ -29,7 +31,7 @@ export function consentDocument(details, handle, redirect, serviceName, accessDe
 <input id="owner" name="owner" type="password" maxlength="512" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="submit" name="decision" value="approve">Allow access / 承認する</button>
 <button type="submit" name="decision" value="deny">Deny / 拒否する</button>
-<p id="status" role="status" aria-live="polite">承認ボタンを1回押すとChatGPTに戻ります。</p></form>
+<p id="status" role="status" aria-live="polite">承認ボタンを1回押すと${destination}に戻ります。</p></form>
 <script nonce="${n}">
 const form = document.getElementById('consent');
 const status = document.getElementById('status');
@@ -40,7 +42,7 @@ form.addEventListener('submit', event => {
   form.setAttribute('aria-busy','true');
   for (const button of form.querySelectorAll('button')) button.setAttribute('aria-disabled','true');
   // Keep the submitter enabled so the native POST includes decision correctly.
-  status.textContent = '処理中… ChatGPTに戻るまでお待ちください。もう一度押さないでください。';
+  status.textContent = '処理中… ${destination}に戻るまでお待ちください。もう一度押さないでください。';
 });
 </script></main></html>`;
   return {html, policy: `default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' ${new URL(redirect).origin}; style-src 'nonce-${n}'; script-src 'nonce-${n}'`};
@@ -51,12 +53,13 @@ form.addEventListener('submit', event => {
 export function consentApproved(redirectTo, headers) {
   const n=nonce();
   const url=new URL(redirectTo);
+  const destination=esc(destinationLabel(url));
   headers.set('Content-Type','text/html; charset=utf-8');
   headers.set('Cache-Control','no-store');
   headers.set('Referrer-Policy','no-referrer');
   headers.set('Content-Security-Policy',`default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; style-src 'nonce-${n}'; script-src 'nonce-${n}'`);
   headers.delete('Location');
-  return new Response(`<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>承認完了 | Statewave D1</title><style nonce="${n}">${style}</style><main><h1>承認を受け付けました</h1><p>ChatGPTに戻っています。画面が切り替わらない場合は、下のリンクを1回押してください。</p><p><a id="callback" href="${esc(url.href)}" rel="noreferrer">ChatGPTに戻る</a></p><p>接続の完了はChatGPT側で確認してください。</p></main><script nonce="${n}">location.replace(document.getElementById('callback').href);</script></html>`,{status:200,headers});
+  return new Response(`<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>承認完了 | Statewave D1</title><style nonce="${n}">${style}</style><main><h1>承認を受け付けました</h1><p>${destination}に戻っています。画面が切り替わらない場合は、下のリンクを1回押してください。</p><p><a id="callback" href="${esc(url.href)}" rel="noreferrer">${destination}に戻る</a></p><p>接続の完了は${destination}側で確認してください。</p></main><script nonce="${n}">location.replace(document.getElementById('callback').href);</script></html>`,{status:200,headers});
 }
 const labels = {
   'owner-secret': ['承認パスワードが一致しません','設定したパスワードを確認し、ChatGPTの接続画面からやり直してください。'],

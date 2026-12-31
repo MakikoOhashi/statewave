@@ -61,7 +61,9 @@ in the stage config manually. Keep the exact Worker and DB name
 `vars.OAUTH_ORIGIN` to the actual HTTPS workers.dev origin with no trailing
 slash. Enter the exact callback URI shown in the agent client (the template
 contains the ChatGPT default). Add multiple approved HTTPS callback URLs only
-after verifying them. Never use a wildcard. Keep `preview_urls: false`.
+after verifying them. Never use a wildcard. For a private trial with both ChatGPT
+and Muse, set the comma-separated value to the exact redirect URI shown by each
+client, for example `https://chatgpt.com/connector_platform_oauth_redirect,https://agent.meta.ai/api/hatch/oauth/callback`. Keep `preview_urls: false`.
 For the initial private deployment set `workers_dev: false` until the owner
 secret is installed; ensure the config has no custom routes.
 
