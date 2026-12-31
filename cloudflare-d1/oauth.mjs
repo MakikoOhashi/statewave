@@ -75,6 +75,7 @@ export function createOAuthWorker({
   serviceName='Memory Loop',
   accessDescription='all shared messages and memories, including addressed messages',
   consentUi=null,
+  describeRejectedCallbacks=false,
 }={}) {
   return {
   async fetch(req, env, ctx) {
@@ -104,8 +105,22 @@ export function createOAuthWorker({
       authorizeEndpoint:'/authorize',tokenEndpoint:'/token',clientRegistrationEndpoint:'/register',
       clientRegistrationCallback({clientMetadata}){
         const uris=clientMetadata.redirect_uris
-        if (!Array.isArray(uris) || !uris.length || !uris.every(uri=>redirects.includes(uri)))
-          return {code:'invalid_redirect_uri',description:'Callback is not allowed'}
+        if (!Array.isArray(uris) || !uris.length || !uris.every(uri=>redirects.includes(uri))) {
+          // In staging only, return the caller's own rejected HTTPS callback
+          // origin/path to that caller. No request payloads, secrets, query
+          // strings, fragments, or credentials are written to server logs.
+          const rejected = describeRejectedCallbacks && Array.isArray(uris)
+            ? uris.filter(uri=>!redirects.includes(uri)).slice(0,5).flatMap(uri=>{
+                if(typeof uri!=='string'||uri.length>512||/[\u0000-\u001f\u007f]/.test(uri))return []
+                try {
+                  const parsed=new URL(uri)
+                  if(parsed.protocol!=='https:'||parsed.username||parsed.password)return []
+                  return [parsed.origin+parsed.pathname+(parsed.search||parsed.hash?' (query/fragment omitted)':'')]
+                } catch { return [] }
+              }) : []
+          const description='Callback is not allowed'+(rejected.length?'; rejected HTTPS callback(s): '+rejected.join(', '):'')
+          return {code:'invalid_redirect_uri',description}
+        }
       },
       scopesSupported:[scope,'offline_access'],requiredScopes:[scope],
       resourceMetadata:{resource:origin+'/mcp',authorization_servers:[origin]},
