@@ -150,5 +150,7 @@ origin/path, with query, fragment and credentials excluded. The legacy
 Worker retains its generic rejection. Local integration tests now check
 three independent simulated OAuth grants and matching compiled context.
 Remote registration of the exact Cue callback returned 201, a different
-path 400, and unauthenticated MCP 401. Actual Cue approval and retrieval
-remain separate live-client checks.
+path 400, and unauthenticated MCP 401. The owner subsequently reported that Cue completed OAuth, listed all five tools,
+and successfully called read_messages and get_context. The Atlas Cove
+synthetic handoff scored 6/6 with a 319-token estimate, matching Dot and Muse.
+See [ATLAS-COVE-HANDOFF.md](ATLAS-COVE-HANDOFF.md).
