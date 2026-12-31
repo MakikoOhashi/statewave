@@ -49,6 +49,7 @@ async function client(){
   async function open(){
     const page=await check(start(),200,'consent');
     assert.match(page.headers.get('Content-Security-Policy'),/frame-ancestors 'none'/);
+    assert.ok(page.headers.get('Content-Security-Policy').includes("form-action 'self' https://chatgpt.com;"));
     assert.equal(page.headers.get('Referrer-Policy'),'strict-origin');
     const cookie=page.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');
     const html=await page.text();
@@ -82,10 +83,16 @@ async function client(){
     assert.match(await wrongOrigin.text(),/エラーコード: origin/);
     const noCookie=await check(submit('approve',owner,origin,''),400,'missing browser cookie');
     assert.match(await noCookie.text(),/browser-binding/);
-    const response=await check(submit('approve',owner),303,'consent approval');
+    const response=await check(submit('approve',owner),200,'consent approval');
+    assert.equal(response.headers.get('Referrer-Policy'),'no-referrer');
+    assert.equal(response.headers.get('Cache-Control'),'no-store');
+    const success=await response.text();
+    assert.match(success,/承認を受け付けました/);
+    assert.match(success,/location.replace\(document.getElementById\('callback'\).href\)/);
+    assert.ok(response.headers.getSetCookie().length,'browser-bound cookie cleared');
     const replay=await check(submit('approve',owner),400,'second consent submission');
     assert.match(await replay.text(),/consent-used-or-expired/);
-    const url=new URL(response.headers.get('location'));
+    const url=new URL(success.match(/id="callback" href="([^"]+)"/)[1].replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(Number(n))));
     assert.equal(url.origin+url.pathname,redirect_uri);
     assert.equal(url.searchParams.get('state'),'synthetic');
     assert.equal(url.searchParams.get('iss'),origin);

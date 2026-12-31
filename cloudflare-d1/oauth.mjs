@@ -62,6 +62,7 @@ async function authorize(req, env, redirects, serviceName, accessDescription, co
   const {redirectTo} = await oauth.completeAuthorization({
     request:approved.request, userId:'owner', metadata:{}, scope:[scope], props:{}
   })
+  if (consentUi?.consentApproved) return consentUi.consentApproved(redirectTo,approved.headers)
   approved.headers.set('Location',redirectTo)
   return new Response(null,{status:303,headers:approved.headers})
 }

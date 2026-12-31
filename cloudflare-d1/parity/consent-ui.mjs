@@ -43,7 +43,20 @@ form.addEventListener('submit', event => {
   status.textContent = '処理中… ChatGPTに戻るまでお待ちください。もう一度押さないでください。';
 });
 </script></main></html>`;
-  return {html, policy: `default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; style-src 'nonce-${n}'; script-src 'nonce-${n}'`};
+  return {html, policy: `default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' ${new URL(redirect).origin}; style-src 'nonce-${n}'; script-src 'nonce-${n}'`};
+}
+// A 303 after a form POST can be blocked by a browser's form-action CSP.
+// Deliver a same-origin result page and navigate from it instead. The only
+// destination is the previously allowlisted callback returned by the provider.
+export function consentApproved(redirectTo, headers) {
+  const n=nonce();
+  const url=new URL(redirectTo);
+  headers.set('Content-Type','text/html; charset=utf-8');
+  headers.set('Cache-Control','no-store');
+  headers.set('Referrer-Policy','no-referrer');
+  headers.set('Content-Security-Policy',`default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; style-src 'nonce-${n}'; script-src 'nonce-${n}'`);
+  headers.delete('Location');
+  return new Response(`<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>承認完了 | Statewave D1</title><style nonce="${n}">${style}</style><main><h1>承認を受け付けました</h1><p>ChatGPTに戻っています。画面が切り替わらない場合は、下のリンクを1回押してください。</p><p><a id="callback" href="${esc(url.href)}" rel="noreferrer">ChatGPTに戻る</a></p><p>接続の完了はChatGPT側で確認してください。</p></main><script nonce="${n}">location.replace(document.getElementById('callback').href);</script></html>`,{status:200,headers});
 }
 const labels = {
   'owner-secret': ['承認パスワードが一致しません','設定したパスワードを確認し、ChatGPTの接続画面からやり直してください。'],
